@@ -2,7 +2,7 @@
 
 @font-face {
     font-family: "moderniz";
-    src: url("Moderniz.otf"); 
+    src: url("Moderniz.otf");
 }
 
 @keyframes fade-in {
@@ -34,9 +34,13 @@ html {
 
 body {
     margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
     background-color: #fafafa;
     color: #222;
 }
+
 .typewrite_effect {
     display: inline;
 }
@@ -56,6 +60,7 @@ body {
         opacity: 0;
     }
 }
+
 /* Floating Glass Header */
 header {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -73,7 +78,8 @@ header {
     display: flex;
     z-index: 100;
 }
-footer{
+
+footer {
     margin-top: auto;
     width: 100%;
     height: 60px;
@@ -85,9 +91,8 @@ footer{
     display: flex;
     font-family: "Lato", sans-serif;
     font-weight: 700;
-    
-    bottom: 0;
 }
+
 nav a {
     color: #444;
     text-decoration: none;
@@ -100,7 +105,8 @@ nav a {
 nav a:hover {
     color: #e34c26;
 }
-#footer_git{
+
+#footer_git {
     color: #3572A5;
     text-decoration: none;
     padding: 2px 8px;
@@ -108,14 +114,16 @@ nav a:hover {
     border-radius: 6px;
     transition: background-color 0.2s ease, color 0.2s ease;
 }
-#footer_git:hover{
+
+#footer_git:hover {
     background-color: #3572A5;
     color: #fff;
 }
+
 /* Hero Section */
 .parallax {
-    background-color: #2e2e2e; /* Unexposed dark backdrop */
-    min-height: 100vh; 
+    background-color: #2e2e2e;
+    min-height: 100vh;
     position: relative;
     overflow: hidden;
     display: flex;
@@ -124,24 +132,25 @@ nav a:hover {
     align-items: center;
     padding: 0 20px;
 }
+
 #hero-reveal-canvas {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     z-index: 1;
-    pointer-events: none; /* Keeps links and scroll arrow clickable */
+    pointer-events: none;
 }
+
 #top_main_h1 {
     text-align: center;
     font-family: "Lato", sans-serif;
-    z-index: 2; /* Stays above the canvas */
+    z-index: 2;
     font-size: 28px;
     color: #ffffff;
     text-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
     mix-blend-mode: difference;
 }
-
 
 .hello {
     font-family: "Stack Sans Notch", sans-serif;
@@ -151,7 +160,7 @@ nav a:hover {
 .name {
     font-family: "moderniz", sans-serif;
     display: inline-block;
-    opacity: 0; 
+    opacity: 0;
     animation: fade-in 1.8s cubic-bezier(0.1, 0.76, 0.55, 0.94) forwards;
 }
 
@@ -170,27 +179,16 @@ nav a:hover {
     cursor: pointer;
     opacity: 0.85;
     transition: opacity 0.2s ease;
-}
-
-.material-symbols-outlined {
-    position: absolute;
-    bottom: 40px;
-    left: 50%;
-    transform: translateX(-50%);
-    color: white;
-    font-size: 42px;
-    animation: bounce 2s infinite;
-    cursor: pointer;
-    opacity: 0.85;
-    transition: opacity 0.2s ease;
-    z-index: 2; /* Stays above the canvas */
+    z-index: 2;
 }
 
 /* Content Sections */
 #about, #project, #future {
+    width: 100%;
     max-width: 800px;
-    margin: 100px auto;
+    margin: 48px auto;
     padding: 0 24px;
+    box-sizing: border-box;
     font-family: "Lato", sans-serif;
     scroll-margin-top: 80px;
 }
@@ -230,11 +228,11 @@ p {
     color: #fff;
 }
 
-/* Repository Card */
+/* Repository Card (Original 600px max-width) */
 .repo-card-link {
     text-decoration: none;
     color: inherit;
-    display: inline-block;
+    display: block;
     width: 100%;
     max-width: 600px;
     padding: 0;
@@ -265,7 +263,7 @@ p {
 .repo-card-left {
     flex: 1;
     padding-right: 20px;
-    min-width: 0px;
+    min-width: 0;
 }
 
 .repo-title {
@@ -329,7 +327,24 @@ p {
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
 }
 
-/* Mobile Responsiveness (Placed at the bottom so it overrides desktop styles) */
+/* Quote Box */
+.quote {
+    background-color: #dbdbdb;
+    border-radius: 10px;
+    text-align: center;
+}
+
+q {
+    font-size: 25px;
+}
+
+q::before,
+q::after {
+    font-size: 60px;
+    font-family: "Stack Sans Notch", sans-serif;
+}
+
+/* Mobile Responsiveness */
 @media (max-width: 600px) {
     #top_main_h1 {
         font-size: 20px;
@@ -343,31 +358,17 @@ p {
     .repo-card {
         padding: 20px;
     }
-    
+
     .repo-title {
         font-size: 20px;
     }
-    
+
     .repo-desc {
         font-size: 15px;
     }
-    
+
     .repo-avatar {
         width: 65px;
         height: 65px;
     }
-}
-.quote{
-    background-color: #dbdbdb;
-    border-radius: 10px;
-    text-align: center;
-}
-q{
-    font-size: 25px;
-
-}
-q::before,
-q::after {
-    font-size: 60px;
-    font-family: "Stack Sans Notch", sans-serif;       
 }
