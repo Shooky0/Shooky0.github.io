@@ -179,6 +179,14 @@ nav a:hover {
     color: #111;
 }
 
+.projcards{
+  perspective: 1000px;
+  
+}
+.projcard_folktale, .projcard_python{
+transform-style: preserve-3d;
+  transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+}
 p {
     font-size: 20px;
     line-height: 1.75;
