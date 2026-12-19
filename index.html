@@ -45,7 +45,7 @@
 <div id="project">
     <h1 class="headofsec">My Projects:</h1>
 <div class="projcards">
-    <div class="projcard_python">
+    <div class="projcard_python hoverCard">
         <a href="https://github.com/Shooky0/PythonDevelopment" target="_blank" rel="noopener noreferrer" class="repo-card-link">
             <div class="repo-card">
                 <div class="repo-card-left">
@@ -65,7 +65,7 @@
         </a>
     </div>
 
-    <div class="projcard_folktale">
+    <div class="projcard_folktale hoverCard">
         <a href="https://github.com/Shooky0/folktale-game" target="_blank" rel="noopener noreferrer" class="repo-card-link">
             <div class="repo-card">
                 <div class="repo-card-left">
@@ -206,7 +206,7 @@ fetchGitHubLanguages('folktale-game');
         window.matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
 
     const mouse = { x: 0, y: 0, active: false, touching: false, lastMoveTime: 0 };
-    const idleTimeoutMs = 500; // Time in ms before blob shrinks away when cursor stops
+    const idleTimeoutMs = 500;
     let blobScale = 0;
 
     const blob = {
@@ -224,6 +224,11 @@ fetchGitHubLanguages('folktale-game');
     const revealRadius = 155;
     const influenceRadius = 330;
 
+    const smoothstep = (t) => {
+        const c = Math.max(0, Math.min(1, t));
+        return c * c * (3 - 2 * c);
+    };
+
     function initDashes() {
         dashes = [];
         const cols = Math.ceil(width / spacing) + 1;
@@ -232,12 +237,15 @@ fetchGitHubLanguages('folktale-game');
             for (let c = 0; c < cols; c++) {
                 const homeX = c * spacing;
                 const homeY = r * spacing;
+                const baseAngle = (Math.random() - 0.5) * 0.4;
                 dashes.push({
                     homeX,
                     homeY,
                     x: homeX,
                     y: homeY,
-                    angle: (Math.random() - 0.5) * 0.4,
+                    baseAngle,
+                    angle: baseAngle,
+                    alpha: 0.25,
                     length: 10
                 });
             }
@@ -268,7 +276,6 @@ fetchGitHubLanguages('folktale-game');
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
 
-        // Snap blob center to cursor if it was fully hidden
         if (blobScale < 0.05) {
             blob.x = x;
             blob.y = y;
@@ -406,7 +413,6 @@ fetchGitHubLanguages('folktale-game');
         let leadTargetX = mouse.x;
         let leadTargetY = mouse.y;
 
-        // Disappear if mouse leaves hero OR remains still longer than idleTimeoutMs
         const isMoving = mouse.active && (now - mouse.lastMoveTime < idleTimeoutMs);
         let targetScale = isMoving ? 1 : 0;
 
@@ -422,8 +428,7 @@ fetchGitHubLanguages('folktale-game');
             }
         }
 
-        // Slightly faster grow-in (0.16), smooth shrink-out (0.09) when still
-        const scaleEase = targetScale > blobScale ? 0.16 : 0.09;
+        const scaleEase = targetScale > blobScale ? 0.16 : 0.19;
         blobScale += (targetScale - blobScale) * scaleEase;
 
         const prevX = blob.x;
@@ -457,34 +462,52 @@ fetchGitHubLanguages('folktale-game');
             const dy = dash.homeY - blob.y;
             const distToCursor = Math.hypot(dx, dy);
 
+            const proximityRaw = distToCursor < activeInfluenceRadius
+                ? 1 - distToCursor / activeInfluenceRadius
+                : 0;
+            const weight = smoothstep(proximityRaw) * smoothstep(blobScale);
+
             let targetDashX = dash.homeX;
             let targetDashY = dash.homeY;
-            let targetAngle = dash.angle;
+            let targetAngle = dash.baseAngle;
             let targetAlpha = 0.25;
 
-            if (blobScale > 0.01 && distToCursor < activeInfluenceRadius) {
+            if (weight > 0.0001) {
                 const angleToCursor = Math.atan2(dy, dx);
                 const orbitAngle = angleToCursor + Math.PI / 2;
-                targetAngle = dash.angle + (orbitAngle - dash.angle) * blobScale;
+
+                let angleDiff = orbitAngle - dash.baseAngle;
+                angleDiff = Math.atan2(Math.sin(angleDiff), Math.cos(angleDiff));
+                targetAngle = dash.baseAngle + angleDiff * weight;
 
                 if (distToCursor < activeRevealRadius + 55) {
-                    const push = (activeRevealRadius + 55 - distToCursor) * 0.55 * blobScale;
+                    const push = (activeRevealRadius + 55 - distToCursor) * 0.55 * weight;
                     targetDashX += Math.cos(angleToCursor) * push;
                     targetDashY += Math.sin(angleToCursor) * push;
                 }
 
-                const proximity = (1 - distToCursor / activeInfluenceRadius) * blobScale;
-                targetAlpha = 0.25 + proximity * 0.75;
+                targetAlpha = 0.25 + weight * 0.75;
             }
 
-            dash.x += (targetDashX - dash.x) * 0.12;
-            dash.y += (targetDashY - dash.y) * 0.12;
+            const isEntering = weight > 0.05 && blobScale > 0.05;
+            const posEase = isEntering ? 0.14 : 0.07;
+            const angleEase = isEntering ? 0.14 : 0.07;
+            const alphaEase = isEntering ? 0.14 : 0.08;
 
-            if (!isInsideBlob(dash.x, dash.y)) {
+            dash.x += (targetDashX - dash.x) * posEase;
+            dash.y += (targetDashY - dash.y) * posEase;
+
+            let currentDiff = targetAngle - dash.angle;
+            currentDiff = Math.atan2(Math.sin(currentDiff), Math.cos(currentDiff));
+            dash.angle += currentDiff * angleEase;
+
+            dash.alpha += (targetAlpha - dash.alpha) * alphaEase;
+
+            if (!isInsideBlob(dash.x, dash.y) && dash.alpha > 0.01) {
                 ctx.save();
                 ctx.translate(dash.x, dash.y);
-                ctx.rotate(targetAngle);
-                ctx.strokeStyle = `rgba(255, 195, 130, ${targetAlpha.toFixed(3)})`;
+                ctx.rotate(dash.angle);
+                ctx.strokeStyle = `rgba(255, 195, 130, ${dash.alpha.toFixed(3)})`;
                 ctx.lineWidth = 2;
                 ctx.lineCap = "round";
                 ctx.beginPath();
@@ -500,6 +523,39 @@ fetchGitHubLanguages('folktale-game');
 
     animate();
 })();
+</script>
+
+<script>
+const cards = document.querySelectorAll('.hoverCard');
+
+const maxShift = 1.66; // max pixels to move
+const maxTilt = 1;   // max degrees to tilt
+
+cards.forEach((card) => {
+  card.addEventListener('mouseenter', () => {
+    card.style.transition = 'box-shadow 0.2s ease';
+  });
+
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+
+    // Normalize cursor position from -0.5 to 0.5 inside the card
+    const normX = (e.clientX - rect.left) / rect.width - 0.5;
+    const normY = (e.clientY - rect.top) / rect.height - 0.5;
+
+    const moveX = normX * 2 * maxShift;
+    const moveY = normY * 2 * maxShift;
+    const rotateY = normX * 2 * maxTilt;
+    const rotateX = -normY * 2 * maxTilt;
+
+    card.style.transform = `perspective(700px) translate3d(${moveX}px, ${moveY}px, 0) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+  });
+
+  card.addEventListener('mouseleave', () => {
+    card.style.transition = 'transform 0.3s ease, box-shadow 0.3s ease';
+    card.style.transform = 'perspective(700px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg)';
+  });
+});
 </script>
 </body>
 </html>
